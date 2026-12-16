@@ -18,7 +18,7 @@ The policy comes from my undergraduate research project (UROP). Only the actor i
 | Policy head | 256 → 5 actions | 1,285 | yes |
 | Value head | 256 → 1 | 257 | no |
 
-Input: 9 channels × `TBD` × `TBD` observation grid. Output: 5 discrete actions (argmax).
+Input: 9 channels × 10 × 10 observation grid (agents, tasks, obstacles, 5 trace channels, visibility mask). Both convs use padding 1. Output: 5 discrete actions (argmax).
 
 **Size:** the actor has 1,661,061 parameters. In fp32 that is 6.64 MB; in int8 (int32 biases) it is 1.66 MB, a 4.0× reduction. 98.6% of the weights sit in the single 6,400 → 256 dense layer, so that layer dominates memory traffic on every target.
 
@@ -50,11 +50,13 @@ Every tensor is stored as int8 values times one float scale (symmetric, per tens
 
 ## Results
 
+All 19 int8/fp32 disagreements are near-ties: fp32's top two logits were within 0.34 of each other (typical gap 3.26). On x86, PyTorch's tuned SIMD kernels beat the plain C; the C version exists to run where PyTorch cannot (no-FPU RISC-V, ESP32-S3).
+
 | Version | Platform | Model size | Same action as fp32 (1,000 states) | Bit-exact vs Python int8 (200 states) | Time per inference |
 | --- | --- | --- | --- | --- | --- |
-| fp32 | Python | 6.64 MB | 100% (reference) | n/a | TBD |
-| int8 | Python reference | 1.66 MB | TBD % | reference | n/a |
-| int8 C | x86 laptop | 1.66 MB | TBD % | TBD / 200 | TBD µs |
+| fp32 | PyTorch, 1 thread | 6.64 MB | 100% (reference) | n/a | 441 µs |
+| int8 | Python reference | 1.66 MB | 98.1% | reference | n/a |
+| int8 C | x86 (Xeon 2.3 GHz, 1 thread) | 1.66 MB | 98.1% | 200 / 200 | ~1,700 µs |
 | int8 C | RISC-V rv64gc, QEMU | 1.66 MB | TBD % | TBD / 200 | emulated, not reported |
 | int8 C | ESP32-S3 @ 240 MHz | 1.66 MB | TBD % | TBD / 200 | TBD µs |
 
