@@ -12,3 +12,6 @@ docs/
 c/policy_x86
 c/policy_rv
 *.o
+esp32/build/
+esp32/sdkconfig
+esp32/sdkconfig.old
