@@ -1,0 +1,8 @@
+# Python side of the pipeline: export, quantization, header generation.
+# The C side needs no Python packages; see README for the gcc / RISC-V / ESP-IDF toolchains.
+numpy>=1.26
+torch>=2.2
+
+# Only needed if python/export.py records observations by running your environment.
+# Uncomment the one your environment uses:
+# gymnasium>=0.29
